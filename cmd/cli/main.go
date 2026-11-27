@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/heisAnselem/TaskI/internal"
+	"github.com/heisAnselem/TaskI/internal/storage"
 	"github.com/heisAnselem/TaskI/internal/task"
 )
 
@@ -20,6 +21,9 @@ type Status = task.Status
 type Task = task.Task
 
 func main() {
+
+	store := &storage.JSONStore{}
+	taskService := task.NewService(store)
 
 	// checks if user didn't pass a subcommand
 	if len(os.Args) < 2 {
@@ -56,7 +60,7 @@ func main() {
 	case "create":
 		createCmd.Parse(subArgs)
 		fmt.Printf("Action : CREATE -> Task\n")
-		createdTask, err := internal.CreateTask(task.Description)
+		createdTask, err := taskService.CreateTask(task.Description)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error : %v\n", err)
 			os.Exit(1)
@@ -69,7 +73,7 @@ func main() {
 		} else {
 			fmt.Printf("Action : LIST -> All Tasks by Status \n")
 		}
-		tasks, err := internal.ListTasks(task.Status)
+		tasks, err := taskService.ListTasks(task.Status)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error : %v", err)
 			os.Exit(1)
@@ -78,7 +82,7 @@ func main() {
 	case "update":
 		updateCmd.Parse(subArgs)
 		fmt.Printf("Action : UPDATE Task\n")
-		updatedTask, err := internal.UpdateTask(task.Id, task.Description, task.Status)
+		updatedTask, err := taskService.UpdateTask(task.Id, task.Description, task.Status)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error : %v", err)
 			os.Exit(1)
@@ -88,7 +92,7 @@ func main() {
 	case "delete":
 		deleteCmd.Parse(subArgs)
 		fmt.Printf("Action : DELETE Task\n")
-		err := internal.DeleteTask(task.Id)
+		err := taskService.DeleteTask(task.Id)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error : %v", err)
 			os.Exit(1)
